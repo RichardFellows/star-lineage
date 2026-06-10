@@ -1,0 +1,25 @@
+edge_id,source_id,target_id,relationship,evidence,confidence,superseded_by,notes
+E001,FEED-SALES-001,STAR-SLS,consumed_by,interface catalogue,high,E002,Coarse boundary edge - refined by E002
+E002,FEED-SALES-001,SLS-JOB-LOAD,triggers,Autosys JIL,high,,File watcher on landing dir
+E003,SLS-JOB-LOAD,SLS-BE-LOAD,executes,Autosys JIL,high,,
+E004,SLS-BE-LOAD,SLS-TASK-001,executes,BatchExecute config,high,,
+E005,SLS-TASK-001,SLS-SSIS-LOADSALES,executes,task definition,high,,
+E006,FEED-SALES-001,SLS-SSIS-LOADSALES,read_by,dtsx source,high,,Flat file source component
+E007,SLS-SSIS-LOADSALES,SLS-TBL-STG-SALES,writes,dtsx destination,high,,
+E008,SLS-BE-LOAD,SLS-TASK-002,executes,BatchExecute config,high,,
+E009,SLS-TASK-002,SLS-SP-TRANSFORM,executes,task definition,high,,
+E010,SLS-TBL-STG-SALES,SLS-SP-TRANSFORM,read_by,sysdepends extract,high,,
+E011,SLS-SP-TRANSFORM,SLS-TBL-TRF-SALES,writes,sysdepends extract,high,,
+E012,SLS-BE-LOAD,SLS-TASK-003,executes,BatchExecute config,high,,
+E013,SLS-TASK-003,SLS-SP-REPORT,executes,task definition,high,,
+E014,SLS-TBL-TRF-SALES,SLS-SP-REPORT,read_by,sysdepends extract,high,,
+E015,SLS-SP-REPORT,SLS-TBL-RPT-DAILY,writes,sysdepends extract,high,,
+E016,SLS-APP-PACKGEN,SLS-SP-PACKDATA,executes,code review,medium,,
+E017,SLS-TBL-RPT-DAILY,SLS-SP-PACKDATA,read_by,sysdepends extract,high,,
+E018,SLS-TBL-RPT-REGION,SLS-SP-PACKDATA,read_by,sysdepends extract,high,,
+E019,SLS-APP-PACKGEN,OUT-SLS-PACK,produces,code review,medium,,
+E020,OUT-SLS-PACK,CONS-SALES-OPS,consumed_by,distribution list,high,,
+E021,FEED-PROD-002,STAR-FCT,consumed_by,interface catalogue,high,,Black-box boundary edge
+E022,SLS-TBL-RPT-DAILY,STAR-FCT,read_by,assumed,assumed,,Suspected direct DB read - needs verification
+E023,STAR-FCT,OUT-FCT-FORECAST,produces,interface catalogue,high,,
+E024,OUT-FCT-FORECAST,CONS-SALES-OPS,consumed_by,assumed,assumed,,Consumer list unconfirmed

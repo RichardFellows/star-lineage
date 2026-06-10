@@ -1,0 +1,22 @@
+node_id,name,type,parent_id,app,layer,status,notes
+FEED-SALES-001,Sales feed (POS),feed_file,,EXTERNAL,ingest,active,Nightly point-of-sale extract
+FEED-PROD-002,Product master feed,feed_file,,EXTERNAL,ingest,active,
+STAR-SLS,Sales Reporting,app,,STAR-SLS,,active,Pathfinder app - fully decomposed
+SLS-JOB-LOAD,SLS_NIGHTLY_LOAD,autosys_job,STAR-SLS,STAR-SLS,ingest,active,File-watcher triggered
+SLS-BE-LOAD,SLS load batch,batch_execute,STAR-SLS,STAR-SLS,ingest,active,
+SLS-TASK-001,Load sales feed,system_task,STAR-SLS,STAR-SLS,ingest,active,
+SLS-SSIS-LOADSALES,LoadSalesFeed.dtsx,ssis_package,STAR-SLS,STAR-SLS,ingest,active,
+SLS-TBL-STG-SALES,stg.SalesTxn,table_staging,STAR-SLS,STAR-SLS,staging,active,
+SLS-TASK-002,Transform sales,system_task,STAR-SLS,STAR-SLS,transform,active,
+SLS-SP-TRANSFORM,usp_TransformSales,stored_proc,STAR-SLS,STAR-SLS,transform,active,
+SLS-TBL-TRF-SALES,trf.SalesEnriched,table_transform,STAR-SLS,STAR-SLS,transform,active,
+SLS-TASK-003,Build reporting,system_task,STAR-SLS,STAR-SLS,reporting,active,
+SLS-SP-REPORT,usp_BuildSalesReporting,stored_proc,STAR-SLS,STAR-SLS,reporting,active,
+SLS-TBL-RPT-DAILY,rpt.SalesDaily,table_reporting,STAR-SLS,STAR-SLS,reporting,active,
+SLS-TBL-RPT-REGION,rpt.RegionSummary,table_reporting,STAR-SLS,STAR-SLS,reporting,active,Populated by separate chain - not yet mapped
+SLS-APP-PACKGEN,SLS PackGenerator,dotnet_app,STAR-SLS,STAR-SLS,distribution,active,.NET console app
+SLS-SP-PACKDATA,usp_GetSalesPackData,stored_proc,STAR-SLS,STAR-SLS,distribution,active,Joins rpt.SalesDaily + rpt.RegionSummary
+OUT-SLS-PACK,Sales daily pack,output_file,,STAR-SLS,distribution,active,
+CONS-SALES-OPS,Sales Ops team,consumer,,EXTERNAL,,active,
+STAR-FCT,Forecaster,app,,STAR-FCT,,active,Black box - internals not yet analysed
+OUT-FCT-FORECAST,Demand forecast extract,output_file,,STAR-FCT,distribution,active,

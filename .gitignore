@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+public/
+node_modules/
+*.tmp
+docker-compose-postgres.yml
+docker-volume/

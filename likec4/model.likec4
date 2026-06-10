@@ -1,0 +1,159 @@
+// GENERATED - do not edit. Source: register/*.csv via generate_likec4.py
+
+specification {
+  element app {
+    style {
+      color red
+    }
+  }
+  element autosys_job {
+    style {
+      shape queue
+      color amber
+    }
+  }
+  element batch_execute {
+    style {
+      color amber
+    }
+  }
+  element consumer {
+    style {
+      shape person
+      color amber
+    }
+  }
+  element dotnet_app {
+    style {
+      color indigo
+    }
+  }
+  element feed_file {
+    style {
+      shape storage
+      color sky
+    }
+  }
+  element output_file {
+    style {
+      shape storage
+      color sky
+    }
+  }
+  element ssis_package {
+    style {
+      color green
+    }
+  }
+  element stored_proc {
+    style {
+      color green
+    }
+  }
+  element system_task {
+    style {
+      color muted
+    }
+  }
+  element table_reporting {
+    style {
+      shape cylinder
+      color secondary
+    }
+  }
+  element table_staging {
+    style {
+      shape cylinder
+      color muted
+    }
+  }
+  element table_transform {
+    style {
+      shape cylinder
+      color gray
+    }
+  }
+  relationship consumed_by
+  relationship executes
+  relationship produces
+  relationship read_by
+  relationship triggers
+  relationship writes
+  relationship unverified {
+    line dotted
+    color amber
+  }
+}
+
+model {
+  cons_sales_ops = consumer "Sales Ops team"
+  feed_prod_002 = feed_file "Product master feed"
+  feed_sales_001 = feed_file "Sales feed (POS)" {
+    description "Nightly point-of-sale extract"
+  }
+  out_fct_forecast = output_file "Demand forecast extract"
+  out_sls_pack = output_file "Sales daily pack"
+  star_fct = app "Forecaster" {
+    description "Black box - internals not yet analysed"
+  }
+  star_sls = app "Sales Reporting" {
+    description "Pathfinder app - fully decomposed"
+    sls_app_packgen = dotnet_app "SLS PackGenerator" {
+      description ".NET console app"
+    }
+    sls_be_load = batch_execute "SLS load batch"
+    sls_job_load = autosys_job "SLS_NIGHTLY_LOAD" {
+      description "File-watcher triggered"
+    }
+    sls_sp_packdata = stored_proc "usp_GetSalesPackData" {
+      description "Joins rpt.SalesDaily + rpt.RegionSummary"
+    }
+    sls_sp_report = stored_proc "usp_BuildSalesReporting"
+    sls_sp_transform = stored_proc "usp_TransformSales"
+    sls_ssis_loadsales = ssis_package "LoadSalesFeed.dtsx"
+    sls_task_001 = system_task "Load sales feed"
+    sls_task_002 = system_task "Transform sales"
+    sls_task_003 = system_task "Build reporting"
+    sls_tbl_rpt_daily = table_reporting "rpt.SalesDaily"
+    sls_tbl_rpt_region = table_reporting "rpt.RegionSummary" {
+      description "Populated by separate chain - not yet mapped"
+    }
+    sls_tbl_stg_sales = table_staging "stg.SalesTxn"
+    sls_tbl_trf_sales = table_transform "trf.SalesEnriched"
+  }
+
+  feed_sales_001 -[triggers]-> star_sls.sls_job_load "triggers"
+  star_sls.sls_job_load -[executes]-> star_sls.sls_be_load "executes"
+  star_sls.sls_be_load -[executes]-> star_sls.sls_task_001 "executes"
+  star_sls.sls_task_001 -[executes]-> star_sls.sls_ssis_loadsales "executes"
+  feed_sales_001 -[read_by]-> star_sls.sls_ssis_loadsales "read_by"
+  star_sls.sls_ssis_loadsales -[writes]-> star_sls.sls_tbl_stg_sales "writes"
+  star_sls.sls_be_load -[executes]-> star_sls.sls_task_002 "executes"
+  star_sls.sls_task_002 -[executes]-> star_sls.sls_sp_transform "executes"
+  star_sls.sls_tbl_stg_sales -[read_by]-> star_sls.sls_sp_transform "read_by"
+  star_sls.sls_sp_transform -[writes]-> star_sls.sls_tbl_trf_sales "writes"
+  star_sls.sls_be_load -[executes]-> star_sls.sls_task_003 "executes"
+  star_sls.sls_task_003 -[executes]-> star_sls.sls_sp_report "executes"
+  star_sls.sls_tbl_trf_sales -[read_by]-> star_sls.sls_sp_report "read_by"
+  star_sls.sls_sp_report -[writes]-> star_sls.sls_tbl_rpt_daily "writes"
+  star_sls.sls_app_packgen -[executes]-> star_sls.sls_sp_packdata "executes"
+  star_sls.sls_tbl_rpt_daily -[read_by]-> star_sls.sls_sp_packdata "read_by"
+  star_sls.sls_tbl_rpt_region -[read_by]-> star_sls.sls_sp_packdata "read_by"
+  star_sls.sls_app_packgen -[produces]-> out_sls_pack "produces"
+  out_sls_pack -[consumed_by]-> cons_sales_ops "consumed_by"
+  feed_prod_002 -[consumed_by]-> star_fct "consumed_by"
+  star_sls.sls_tbl_rpt_daily -[unverified]-> star_fct "read_by (assumed)"
+  star_fct -[produces]-> out_fct_forecast "produces"
+  out_fct_forecast -[unverified]-> cons_sales_ops "consumed_by (assumed)"
+}
+
+views {
+  view index {
+    title "STAR estate - context"
+    include *
+  }
+  view star_sls_detail of star_sls {
+    title "Sales Reporting - detail"
+    include *
+  }
+}

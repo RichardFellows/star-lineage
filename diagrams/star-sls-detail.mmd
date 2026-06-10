@@ -1,0 +1,68 @@
+---
+title: "Sales Reporting - detail"
+---
+flowchart LR
+    FEED_SALES_001[/"Sales feed (POS)"/]
+    STAR_FCT(["Forecaster"])
+    subgraph cluster_STAR_SLS[STAR-SLS]
+        OUT_SLS_PACK[/"Sales daily pack"/]
+        SLS_APP_PACKGEN["SLS PackGenerator"]
+        SLS_BE_LOAD["SLS load batch"]
+        SLS_JOB_LOAD["SLS_NIGHTLY_LOAD"]
+        SLS_SP_PACKDATA["usp_GetSalesPackData"]
+        SLS_SP_REPORT["usp_BuildSalesReporting"]
+        SLS_SP_TRANSFORM["usp_TransformSales"]
+        SLS_SSIS_LOADSALES["LoadSalesFeed.dtsx"]
+        SLS_TASK_001["Load sales feed"]
+        SLS_TASK_002["Transform sales"]
+        SLS_TASK_003["Build reporting"]
+        SLS_TBL_RPT_DAILY[("rpt.SalesDaily")]
+        SLS_TBL_RPT_REGION[("rpt.RegionSummary")]
+        SLS_TBL_STG_SALES[("stg.SalesTxn")]
+        SLS_TBL_TRF_SALES[("trf.SalesEnriched")]
+    end
+
+    FEED_SALES_001 -->|triggers| SLS_JOB_LOAD
+    SLS_JOB_LOAD -->|executes| SLS_BE_LOAD
+    SLS_BE_LOAD -->|executes| SLS_TASK_001
+    SLS_TASK_001 -->|executes| SLS_SSIS_LOADSALES
+    FEED_SALES_001 -->|read_by| SLS_SSIS_LOADSALES
+    SLS_SSIS_LOADSALES -->|writes| SLS_TBL_STG_SALES
+    SLS_BE_LOAD -->|executes| SLS_TASK_002
+    SLS_TASK_002 -->|executes| SLS_SP_TRANSFORM
+    SLS_TBL_STG_SALES -->|read_by| SLS_SP_TRANSFORM
+    SLS_SP_TRANSFORM -->|writes| SLS_TBL_TRF_SALES
+    SLS_BE_LOAD -->|executes| SLS_TASK_003
+    SLS_TASK_003 -->|executes| SLS_SP_REPORT
+    SLS_TBL_TRF_SALES -->|read_by| SLS_SP_REPORT
+    SLS_SP_REPORT -->|writes| SLS_TBL_RPT_DAILY
+    SLS_APP_PACKGEN -->|executes| SLS_SP_PACKDATA
+    SLS_TBL_RPT_DAILY -->|read_by| SLS_SP_PACKDATA
+    SLS_TBL_RPT_REGION -->|read_by| SLS_SP_PACKDATA
+    SLS_APP_PACKGEN -->|produces| OUT_SLS_PACK
+    SLS_TBL_RPT_DAILY -.->|read_by| STAR_FCT
+
+    classDef app fill:#ffe6e6,stroke:#c0392b,stroke-width:2px
+    class STAR_FCT app
+    classDef autosys_job fill:#fff3cd,stroke:#b8860b
+    class SLS_JOB_LOAD autosys_job
+    classDef batch_execute fill:#fff3cd,stroke:#b8860b
+    class SLS_BE_LOAD batch_execute
+    classDef dotnet_app fill:#f3e6ff,stroke:#7b2cbf
+    class SLS_APP_PACKGEN dotnet_app
+    classDef feed_file fill:#e8f4fd,stroke:#1f77b4
+    class FEED_SALES_001 feed_file
+    classDef output_file fill:#e8f4fd,stroke:#1f77b4,stroke-width:2px
+    class OUT_SLS_PACK output_file
+    classDef ssis_package fill:#e6ffe6,stroke:#2ca02c
+    class SLS_SSIS_LOADSALES ssis_package
+    classDef stored_proc fill:#e6ffe6,stroke:#2ca02c
+    class SLS_SP_PACKDATA,SLS_SP_REPORT,SLS_SP_TRANSFORM stored_proc
+    classDef system_task fill:#fffbe6,stroke:#b8860b,stroke-dasharray:2
+    class SLS_TASK_001,SLS_TASK_002,SLS_TASK_003 system_task
+    classDef table_reporting fill:#dee5ec,stroke:#495057
+    class SLS_TBL_RPT_DAILY,SLS_TBL_RPT_REGION table_reporting
+    classDef table_staging fill:#f8f9fa,stroke:#6c757d
+    class SLS_TBL_STG_SALES table_staging
+    classDef table_transform fill:#eef1f4,stroke:#6c757d
+    class SLS_TBL_TRF_SALES table_transform

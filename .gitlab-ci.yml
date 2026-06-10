@@ -1,0 +1,26 @@
+stages:
+  - validate
+  - deploy
+
+# Register integrity + the committed LikeC4 model must match the CSVs.
+validate:
+  stage: validate
+  image: python:3.12-slim
+  script:
+    - python3 lineage.py validate
+    - python3 generate_likec4.py --check
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH
+
+# Publish the interactive LikeC4 viewer to GitLab Pages.
+pages:
+  stage: deploy
+  image: node:22
+  script:
+    - npx --yes likec4 build -o public --base ./ likec4
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

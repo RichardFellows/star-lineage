@@ -1,0 +1,28 @@
+---
+title: "STAR estate - context (rolled up)"
+---
+flowchart LR
+    CONS_SALES_OPS>"Sales Ops team"]
+    FEED_PROD_002[/"Product master feed"/]
+    FEED_SALES_001[/"Sales feed (POS)"/]
+    OUT_FCT_FORECAST[/"Demand forecast extract"/]
+    OUT_SLS_PACK[/"Sales daily pack"/]
+    STAR_FCT(["Forecaster"])
+    STAR_SLS(["Sales Reporting"])
+
+    FEED_SALES_001 -->|depends_on| STAR_SLS
+    STAR_SLS -->|depends_on| OUT_SLS_PACK
+    OUT_SLS_PACK -->|consumed_by| CONS_SALES_OPS
+    FEED_PROD_002 -->|consumed_by| STAR_FCT
+    STAR_SLS -.->|depends_on| STAR_FCT
+    STAR_FCT -->|produces| OUT_FCT_FORECAST
+    OUT_FCT_FORECAST -.->|consumed_by| CONS_SALES_OPS
+
+    classDef app fill:#ffe6e6,stroke:#c0392b,stroke-width:2px
+    class STAR_FCT,STAR_SLS app
+    classDef consumer fill:#fde8f0,stroke:#c2185b
+    class CONS_SALES_OPS consumer
+    classDef feed_file fill:#e8f4fd,stroke:#1f77b4
+    class FEED_PROD_002,FEED_SALES_001 feed_file
+    classDef output_file fill:#e8f4fd,stroke:#1f77b4,stroke-width:2px
+    class OUT_FCT_FORECAST,OUT_SLS_PACK output_file
